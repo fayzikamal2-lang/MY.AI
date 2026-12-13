@@ -4,64 +4,148 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MY AI</title>
+<meta name="theme-color" content="#090711">
+<title>MY AI - Your Smart Assistant</title>
 <style>
 *{box-sizing:border-box}
 body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#0b1020;
-color:white;
-text-align:center;
+ margin:0;background:#090711;color:#fff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;justify-content:center;
 }
+.app{width:100%;max-width:900px;padding:20px}
 header{
-padding:25px;
-background:#151d35;
+ display:flex;align-items:center;justify-content:space-between;
+ border-bottom:1px solid #292137;padding:15px 0;
 }
-h1{color:#65b8ff;font-size:38px}
-main{padding:35px 18px}
+.logo{font-size:27px;font-weight:bold;color:#b58aff}
+.logo span{color:white}
+select,button,textarea{
+ background:#191426;color:white;border:1px solid #49336d;
+ border-radius:12px;padding:12px;font-size:15px;
+}
+.hero{text-align:center;margin:65px 0 35px}
+.hero h1{font-size:38px;margin:10px}
+.hero h1 span{color:#b58aff}
+.hero p{color:#aaa}
+.chat{
+ min-height:250px;max-height:50vh;overflow-y:auto;
+ display:flex;flex-direction:column;gap:15px;padding:10px;
+}
+.message{
+ padding:15px;border-radius:15px;max-width:85%;
+ line-height:1.7;white-space:pre-wrap;
+}
+.user{background:#6335a5;align-self:flex-start}
+.ai{background:#1b1728;border:1px solid #352747;align-self:flex-end}
+.composer{
+ display:flex;gap:10px;margin-top:20px;
+ background:#171322;padding:12px;border-radius:18px;
+}
 textarea{
-width:100%;
-height:130px;
-padding:15px;
-border-radius:15px;
-font-size:17px;
+ flex:1;resize:none;min-height:50px;max-height:120px;
+ background:transparent;border:0;outline:none;
 }
-button{
-background:#1689ed;
-color:white;
-border:0;
-padding:15px 35px;
-border-radius:12px;
-font-size:18px;
-margin:15px;
-}
-#answer{
-background:#151d35;
-padding:20px;
-border-radius:15px;
-min-height:100px;
+button{background:#853fff;border:0;cursor:pointer}
+button:hover{background:#a36aff}
+footer{text-align:center;color:#777;font-size:12px;margin-top:25px}
+@media(max-width:500px){
+ .hero{margin:45px 0 25px}
+ .hero h1{font-size:30px}
+ .app{padding:12px}
 }
 </style>
 </head>
 <body>
+<div class="app">
 <header>
-<h1>MY AI</h1>
-<p>ذكاؤك الاصطناعي الشخصي</p>
+ <div class="logo">MY <span>AI</span> ✦</div>
+ <select id="lang" onchange="changeLang()">
+  <option value="ar">العربية</option>
+  <option value="fr">Français</option>
+  <option value="en">English</option>
+ </select>
 </header>
-<main>
-<h2>مرحبا بك في MY AI 🤖</h2>
-<p>شنو بغيتي تعرف اليوم؟</p>
-<textarea id="question" placeholder="اكتب سؤالك هنا..."></textarea>
-<br>
-<button onclick="ask()">إرسال</button>
-<div id="answer">MY AI هنا لمساعدتك ❤️</div>
-</main>
+
+<section class="hero">
+ <h1 id="title">مرحباً بك في <span>MY AI</span></h1>
+ <p id="subtitle">مساعدك الذكي، أفكار بلا حدود.</p>
+</section>
+
+<div class="chat" id="chat">
+ <div class="message ai" id="welcome">
+ أهلاً بك! أنا MY AI. كيف يمكنني مساعدتك اليوم؟
+ </div>
+</div>
+
+<div class="composer">
+ <textarea id="question" placeholder="اكتب سؤالك هنا..."
+ onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+ <button onclick="sendMessage()" id="send">إرسال ↑</button>
+</div>
+
+<footer>MY AI © 2026 — Your Smart Assistant</footer>
+</div>
+
 <script>
-function ask(){
-let q=document.getElementById("question").value;
-document.getElementById("answer").innerText=
-q ? "شكراً على سؤالك! سيتم ربط MY AI بمحرك الذكاء الاصطناعي قريباً." : "اكتب سؤالك أولاً.";
+const translations={
+ ar:{
+ title:'مرحباً بك في <span>MY AI</span>',
+ subtitle:'مساعدك الذكي، أفكار بلا حدود.',
+ welcome:'أهلاً بك! أنا MY AI. كيف يمكنني مساعدتك اليوم؟',
+ placeholder:'اكتب سؤالك هنا...',
+ send:'إرسال ↑',empty:'اكتب سؤالك أولاً.',
+ offline:'هذه نسخة تجريبية من MY AI. لربط الذكاء الاصطناعي الحقيقي، نحتاج إلى إعداد API آمن.'
+ },
+ fr:{
+ title:'Bienvenue sur <span>MY AI</span>',
+ subtitle:'Votre assistant intelligent, sans limites.',
+ welcome:'Bonjour ! Je suis MY AI. Comment puis-je vous aider ?',
+ placeholder:'Écrivez votre question...',
+ send:'Envoyer ↑',empty:'Écrivez une question.',
+ offline:'Ceci est une version de démonstration. Une API sécurisée est nécessaire pour activer l’IA.'
+ },
+ en:{
+ title:'Welcome to <span>MY AI</span>',
+ subtitle:'Your smart assistant, unlimited ideas.',
+ welcome:'Hello! I am MY AI. How can I help you today?',
+ placeholder:'Write your question...',
+ send:'Send ↑',empty:'Write a question first.',
+ offline:'This is a demo version. A secure API is needed to activate real AI.'
+ }
+};
+
+function changeLang(){
+ const lang=document.getElementById('lang').value;
+ const t=translations[lang];
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ document.getElementById('title').innerHTML=t.title;
+ document.getElementById('subtitle').textContent=t.subtitle;
+ document.getElementById('welcome').textContent=t.welcome;
+ document.getElementById('question').placeholder=t.placeholder;
+ document.getElementById('send').textContent=t.send;
+}
+
+function sendMessage(){
+ const input=document.getElementById('question');
+ const value=input.value.trim();
+ const lang=document.getElementById('lang').value;
+ if(!value){alert(translations[lang].empty);return;}
+
+ const chat=document.getElementById('chat');
+ const user=document.createElement('div');
+ user.className='message user';
+ user.textContent=value;
+ chat.appendChild(user);
+
+ const answer=document.createElement('div');
+ answer.className='message ai';
+ answer.textContent=translations[lang].offline;
+ chat.appendChild(answer);
+
+ input.value='';
+ chat.scrollTop=chat.scrollHeight;
 }
 </script>
 </body>
