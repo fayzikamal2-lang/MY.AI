@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#0b1020;
+color:white;
+text-align:center;
+}
+header{
+padding:25px;
+background:#151d35;
+}
+h1{color:#65b8ff;font-size:38px}
+main{padding:35px 18px}
+textarea{
+width:100%;
+height:130px;
+padding:15px;
+border-radius:15px;
+font-size:17px;
+}
+button{
+background:#1689ed;
+color:white;
+border:0;
+padding:15px 35px;
+border-radius:12px;
+font-size:18px;
+margin:15px;
+}
+#answer{
+background:#151d35;
+padding:20px;
+border-radius:15px;
+min-height:100px;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>MY AI</h1>
+<p>ذكاؤك الاصطناعي الشخصي</p>
+</header>
+<main>
+<h2>مرحبا بك في MY AI 🤖</h2>
+<p>شنو بغيتي تعرف اليوم؟</p>
+<textarea id="question" placeholder="اكتب سؤالك هنا..."></textarea>
+<br>
+<button onclick="ask()">إرسال</button>
+<div id="answer">MY AI هنا لمساعدتك ❤️</div>
+</main>
+<script>
+function ask(){
+let q=document.getElementById("question").value;
+document.getElementById("answer").innerText=
+q ? "شكراً على سؤالك! سيتم ربط MY AI بمحرك الذكاء الاصطناعي قريباً." : "اكتب سؤالك أولاً.";
+}
+</script>
+</body>
+</html>
