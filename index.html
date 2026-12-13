@@ -32,7 +32,7 @@ input.value='';
 chat.innerHTML+=`<div class="msg ai" id="loading">كنفكر... ⏳</div>`;
 window.scrollTo(0,document.body.scrollHeight);
 try{
-let res=await fetch('https://text.pollinations.ai/'+encodeURIComponent('جاوب بالدارجة المغربية ببساطة: '+text));
+let res=await fetch('https://text.pollinations.ai/'+encodeURIComponent('انت هو MY AI، مساعد ذكي مغربي. جاوب بالدارجة المغربية ببساطة و عمرك ما تقول انك ChatGPT: '+text));
 let answer=await res.text();
 document.getElementById('loading').remove();
 chat.innerHTML+=`<div class="msg ai">${answer}</div>`;
