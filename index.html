@@ -5,42 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MY AI</title>
 <style>
-*{box-sizing:border-box;font-family:Arial}
-body{margin:0;background:#0b1020;color:#fff;text-align:center}
-header{padding:20px}
-#chat{max-width:600px;margin:0 auto;padding:15px;text-align:right;padding-bottom:100px}
-.msg{padding:12px;border-radius:15px;margin:10px 0;line-height:1.6}
-.user{background:#2563eb;text-align:left}
-.ai{background:#1e293b}
-#box{position:fixed;bottom:0;left:0;right:0;background:#111827;padding:12px;display:flex;gap:8px;max-width:600px;margin:0 auto}
-input{flex:1;padding:13px;border-radius:25px;border:none;outline:none;font-size:16px}
-button{padding:13px 20px;border:none;border-radius:25px;background:#2563eb;color:#fff;font-size:16px}
+body{background:#0f0f0f;color:white;font-family:sans-serif;margin:0;padding:10px}
+h1{text-align:center;color:#00ff88}
+#chat{height:70vh;overflow-y:auto;background:#1a1a1a;border-radius:15px;padding:10px}
+.msg{margin:8px;padding:10px;border-radius:10px;max-width:85%}
+.user{background:#00ff88;color:black;margin-right:auto}
+.ai{background:#333}
+img{max-width:100%;border-radius:10px;margin-top:5px}
+#box{display:flex;gap:5px;margin-top:10px}
+input{flex:1;padding:12px;border-radius:10px;border:none}
+button{padding:12px 18px;background:#00ff88;border:none;border-radius:10px;font-weight:bold}
 </style>
 </head>
 <body>
-<header><h1>MY AI 🤖</h1><p>مرحبا بك في MY AI<br>شنو بغيتي تعرف اليوم؟</p></header>
-<div id="chat"><div class="msg ai">سلام! أنا MY AI ديالك. سولني أي سؤال و غنجاوبك.</div></div>
-<div id="box"><input id="q" placeholder="اكتب سؤالك هنا..."><button onclick="send()">إرسال</button></div>
+<h1>MY AI 🤖</h1>
+<div id="chat"></div>
+<div id="box">
+<input id="inp" placeholder="سولني... ولا قولي صايب ليا تصويرة...">
+<button onclick="send()">إرسال</button>
+</div>
 <script>
 async function send(){
-let input=document.getElementById('q');
-let text=input.value.trim();
-if(!text) return;
+let inp=document.getElementById('inp');
+let text=inp.value; if(!text) return;
 let chat=document.getElementById('chat');
 chat.innerHTML+=`<div class="msg user">${text}</div>`;
-input.value='';
-chat.innerHTML+=`<div class="msg ai" id="loading">كنفكر... ⏳</div>`;
-window.scrollTo(0,document.body.scrollHeight);
-try{
-let res=await fetch('https://text.pollinations.ai/'+encodeURIComponent('انت هو MY AI، مساعد ذكي مغربي. جاوب بالدارجة المغربية ببساطة و عمرك ما تقول انك ChatGPT: '+text));
-let answer=await res.text();
-document.getElementById('loading').remove();
-chat.innerHTML+=`<div class="msg ai">${answer}</div>`;
-}catch(e){
-document.getElementById('loading').remove();
-chat.innerHTML+=`<div class="msg ai">سمح ليا، عاود جرب.</div>`;
+inp.value='';
+let t=text.toLowerCase();
+if(t.includes('تصويرة')||t.includes('صورة')||t.includes('صايب')||t.includes('رسم')||t.includes('image')){
+let url='https://image.pollinations.ai/prompt/'+encodeURIComponent(text);
+chat.innerHTML+=`<div class="msg ai">ها هي التصويرة ديالك 👇<br><img src="${url}"></div>`;
+chat.scrollTop=chat.scrollHeight; return;
 }
-window.scrollTo(0,document.body.scrollHeight);
+chat.innerHTML+=`<div class="msg ai" id="tmp">كنفكر... ⏳</div>`;
+let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('انت هو MY AI، مساعد ذكي مغربي. جاوب بالدارجة المغربية ببساطة و عمرك ما تقول انك ChatGPT: '+text));
+let d=await r.text();
+document.getElementById('tmp').innerText=d;
+chat.scrollTop=chat.scrollHeight;
 }
 </script>
 </body>
