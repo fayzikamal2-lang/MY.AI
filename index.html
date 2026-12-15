@@ -1,48 +1,119 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MY AI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>KAMAL AI PRO</title>
 <style>
-body{background:#0f0f0f;color:white;font-family:sans-serif;margin:0;padding:10px}
-h1{text-align:center;color:#00ff88}
-#chat{height:70vh;overflow-y:auto;background:#1a1a1a;border-radius:15px;padding:10px}
-.msg{margin:8px;padding:10px;border-radius:10px;max-width:85%}
-.user{background:#00ff88;color:black;margin-right:auto}
-.ai{background:#333}
-img{max-width:100%;border-radius:10px;margin-top:5px}
-#box{display:flex;gap:5px;margin-top:10px}
-input{flex:1;padding:12px;border-radius:10px;border:none}
-button{padding:12px 18px;background:#00ff88;border:none;border-radius:10px;font-weight:bold}
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px 16px;border-bottom:1px solid #252d40;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:23px;font-weight:bold;color:#70a5ff}
+.logo span{color:#fff}
+.status{font-size:12px;color:#58d9a5}
+main{max-width:850px;margin:auto;padding:20px 15px}
+.welcome{text-align:center;padding:35px 10px 20px}
+.welcome h1{font-size:30px;margin:10px 0;color:#83aaff}
+.welcome p{color:#aab4c9;line-height:1.8}
+.suggestions{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:20px 0}
+.suggestions button{background:#151f33;color:#dce6ff;border:1px solid #30415f;border-radius:20px;padding:11px;cursor:pointer}
+#chat{min-height:35vh;padding-bottom:20px}
+.msg{padding:14px 16px;border-radius:15px;margin:12px 0;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#203b66;margin-right:35px}
+.ai{background:#151e30;border:1px solid #263550;margin-left:15px}
+#typing{color:#8ca8d9;padding:10px;display:none}
+form{position:sticky;bottom:0;background:#090d18;padding:12px 0 18px;display:flex;gap:8px}
+textarea{flex:1;resize:none;min-height:52px;max-height:130px;background:#151e30;color:white;border:1px solid #34435d;border-radius:15px;padding:15px;font-size:16px;outline:none}
+#send{background:#3478ed;color:white;border:0;border-radius:14px;padding:0 22px;font-size:16px;cursor:pointer}
+#send:disabled{opacity:.5}
+footer{text-align:center;color:#68758d;font-size:12px;padding:15px}
 </style>
 </head>
 <body>
-<h1>MY AI 🤖</h1>
-<div id="chat"></div>
-<div id="box">
-<input id="inp" placeholder="سولني... ولا قولي صايب ليا تصويرة...">
-<button onclick="send()">إرسال</button>
-</div>
+<header>
+ <div class="logo">KAMAL <span>AI PRO</span></div>
+ <div class="status">● مساعد ذكي</div>
+</header>
+<main>
+ <section class="welcome" id="welcome">
+  <div style="font-size:45px">✦</div>
+  <h1>مرحبا بك في KAMAL AI</h1>
+  <p>مساعدك الذكي للإبداع والتعلم والبرمجة والعمل.<br>شنو نقدر نعاونك فيه اليوم؟</p>
+  <div class="suggestions">
+   <button onclick="ask('علمني كيفاش نتعلم البرمجة')">تعلم البرمجة</button>
+   <button onclick="ask('عطيني فكرة مشروع مربح')">أفكار المشاريع</button>
+   <button onclick="ask('كتب لي خطة لتعلم الإنجليزية')">تعلم اللغات</button>
+  </div>
+ </section>
+ <section id="chat"></section>
+ <div id="typing">KAMAL AI كايفكر...</div>
+ <form id="form">
+  <textarea id="message" placeholder="اكتب رسالتك هنا..." required></textarea>
+  <button id="send" type="submit">إرسال</button>
+ </form>
+ <footer>KAMAL AI PRO © 2026</footer>
+</main>
 <script>
-async function send(){
-let inp=document.getElementById('inp');
-let text=inp.value; if(!text) return;
-let chat=document.getElementById('chat');
-chat.innerHTML+=`<div class="msg user">${text}</div>`;
-inp.value='';
-let t=text.toLowerCase();
-if(t.includes('تصويرة')||t.includes('صورة')||t.includes('صايب')||t.includes('رسم')||t.includes('image')){
-let url='https://image.pollinations.ai/prompt/'+encodeURIComponent(text);
-chat.innerHTML+=`<div class="msg ai">ها هي التصويرة ديالك 👇<br><img src="${url}"></div>`;
-chat.scrollTop=chat.scrollHeight; return;
+const API_URL = "PUT_YOUR_CLOUDFLARE_WORKER_URL_HERE";
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const typing = document.getElementById("typing");
+const send = document.getElementById("send");
+let history = JSON.parse(localStorage.getItem("kamal_history") || "[]");
+
+function bubble(text,who){
+ const div=document.createElement("div");
+ div.className="msg "+who;
+ div.textContent=text;
+ chat.appendChild(div);
+ window.scrollTo(0,document.body.scrollHeight);
 }
-chat.innerHTML+=`<div class="msg ai" id="tmp">كنفكر... ⏳</div>`;
-let r=await fetch('https://text.pollinations.ai/'+encodeURIComponent('انت هو MY AI، مساعد ذكي مغربي. جاوب بالدارجة المغربية ببساطة و عمرك ما تقول انك ChatGPT: '+text));
-let d=await r.text();
-document.getElementById('tmp').innerText=d;
-chat.scrollTop=chat.scrollHeight;
+function ask(text){
+ input.value=text;
+ document.getElementById("form").requestSubmit();
 }
+document.getElementById("form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const message=input.value.trim();
+ if(!message || send.disabled)return;
+ document.getElementById("welcome").style.display="none";
+ input.value="";
+ bubble(message,"user");
+ history.push({role:"user",content:message});
+ typing.style.display="block";
+ send.disabled=true;
+ try{
+  if(API_URL.includes("PUT_YOUR")){
+   throw new Error("خاصنا نربطو السيرفر الآمن أولا.");
+  }
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message,history:history.slice(-12)})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"وقع خطأ في الاتصال");
+  const reply=data.reply;
+  if(!reply)throw new Error("ما توصلناش بالجواب");
+  bubble(reply,"ai");
+  history.push({role:"assistant",content:reply});
+  localStorage.setItem("kamal_history",JSON.stringify(history.slice(-30)));
+ }catch(err){
+  bubble("تنبيه: "+err.message,"ai");
+ }finally{
+  typing.style.display="none";
+  send.disabled=false;
+  input.focus();
+ }
+});
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  document.getElementById("form").requestSubmit();
+ }
+});
 </script>
 </body>
 </html>
