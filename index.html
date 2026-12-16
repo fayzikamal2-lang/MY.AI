@@ -1,142 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090d18">
-<title>KAMAL AI PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAMAL AGENT</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090d18;color:#fff;font-family:Arial,sans-serif}
-header{padding:18px;background:#111a2b;border-bottom:1px solid #26334c;display:flex;align-items:center;justify-content:space-between}
-.logo{font-size:23px;font-weight:bold;color:#67e8f9}
-.logo span{color:#fff}
-.status{font-size:12px;color:#65e6a0}
-main{max-width:850px;margin:auto;padding:15px}
-.welcome{text-align:center;padding:35px 10px}
-.welcome h1{font-size:28px;color:#67e8f9}
-.welcome p{color:#aab8d0}
-#chat{display:flex;flex-direction:column;gap:14px;padding-bottom:15px}
-.msg{padding:14px 16px;border-radius:16px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{background:#164e63;align-self:flex-start;max-width:90%}
-.bot{background:#172238;border:1px solid #293957;align-self:stretch}
-.input-area{position:sticky;bottom:0;background:#090d18;padding:12px 0 18px}
-.input-box{display:flex;gap:8px;background:#172238;border:1px solid #354764;border-radius:15px;padding:9px}
-textarea{flex:1;background:transparent;border:0;outline:none;color:white;resize:none;font-size:16px;min-height:45px;max-height:130px}
-button{border:0;border-radius:12px;padding:12px 17px;background:#0891b2;color:white;font-weight:bold;font-size:15px}
-button:disabled{opacity:.5}
-.actions{display:flex;justify-content:flex-end;margin:10px 0}
-.small{background:#26334c;font-size:12px}
-footer{text-align:center;color:#718096;font-size:12px;padding:15px}
+body{background:#0f172a;color:white;font-family:sans-serif;padding:15px;text-align:center}
+#chat{background:#1e293b;height:420px;overflow:auto;padding:12px;border-radius:15px;text-align:right}
+.msg{margin:10px;padding:10px;border-radius:10px;white-space:pre-wrap}
+.user{background:#0ea5e9}
+.ai{background:#334155}
+.btns{margin-top:5px;display:flex;gap:5px}
+.btns button{background:#0ea5e9;color:white;border:none;padding:5px 10px;border-radius:8px;font-size:12px}
+input{width:65%;padding:12px;border-radius:10px;border:none}
+#sendBtn{background:#22c55e;color:white;padding:12px 18px;border:none;border-radius:10px}
 </style>
 </head>
 <body>
-<header>
- <div class="logo">KAMAL <span>AI PRO</span></div>
- <div class="status" id="status">● جاهز</div>
-</header>
-
-<main>
- <section class="welcome" id="welcome">
-  <h1>مرحبا بك في KAMAL AI PRO</h1>
-  <p>مساعدك الذكي، اسولني على أي حاجة ونعاونك.</p>
- </section>
-
- <div id="chat"></div>
-
- <div class="actions">
-  <button class="small" onclick="clearChat()">مسح المحادثة</button>
- </div>
-
- <div class="input-area">
-  <div class="input-box">
-   <textarea id="question" placeholder="كتب سؤالك هنا..." rows="1"></textarea>
-   <button id="send" onclick="sendMessage()">إرسال</button>
-  </div>
- </div>
- <footer>KAMAL AI PRO © 2026</footer>
-</main>
-
+<h1>🤖 KAMAL AGENT</h1>
+<p>كيدير كلشي: كود، نصوص، حساب، أفكار - و تقدر تكوبي و تتيليشارجي!</p>
+<div id="chat"><div class="msg ai">سلام! أنا KAMAL AGENT. طلب مني أي حاجة، و غادي نعطيك زر نسخ و تحميل!</div></div>
+<br>
+<input id="inp" placeholder="طلب مني أي حاجة...">
+<button id="sendBtn" onclick="send()">إرسال</button>
 <script>
-/* ضع رابط Cloudflare Worker هنا */
-const API_URL = https://restless-frog-12a3.fayzikamal2.workers.dev
-
-let messages = [];
-const chat = document.getElementById("chat");
-const question = document.getElementById("question");
-const send = document.getElementById("send");
-const statusText = document.getElementById("status");
-
-function addMessage(text, type){
- const div = document.createElement("div");
- div.className = "msg " + type;
- div.textContent = text;
- chat.appendChild(div);
- div.scrollIntoView({behavior:"smooth",block:"end"});
+async function send(){
+let inp=document.getElementById('inp');
+let txt=inp.value; if(!txt) return;
+let chat=document.getElementById('chat');
+chat.innerHTML+='<div class="msg user">'+txt+'</div>';
+inp.value='';
+let id='m'+Date.now();
+chat.innerHTML+='<div class="msg ai" id="'+id+'">كايفكر...</div>';
+try{
+let r=await fetch('https://restless-frog-12a3.fayzikamal2.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:'You are KAMAL AGENT, helpful agent that does everything. Give complete code, text, calculations. Always in Darija/Arabic unless asked otherwise.'},{role:'user',content:txt}]})});
+let d=await r.json();
+let ans=d.choices[0].message.content;
+let el=document.getElementById(id);
+el.innerText=ans;
+let btns=document.createElement('div');
+btns.className='btns';
+btns.innerHTML='<button onclick="copyTxt(\''+id+'\')">📋 نسخ</button><button onclick="downTxt(\''+id+'\')">⬇️ تحميل</button>';
+el.appendChild(btns);
+}catch(e){document.getElementById(id).innerText='مشكل: '+e.message}
+chat.scrollTop=chat.scrollHeight;
 }
-
-async function sendMessage(){
- const text = question.value.trim();
- if(!text || send.disabled) return;
-
- if(API_URL.includes("PUT_YOUR")){
-  alert("خاصنا نضيفو رابط Cloudflare Worker أولا.");
-  return;
- }
-
- document.getElementById("welcome").style.display="none";
- addMessage(text,"user");
- messages.push({role:"user",content:text});
- question.value="";
- send.disabled=true;
- statusText.textContent="● كنفكر...";
-
- const loading=document.createElement("div");
- loading.className="msg bot";
- loading.textContent="KAMAL AI كيفكر...";
- chat.appendChild(loading);
-
- try{
-  const response=await fetch(API_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages:messages})
-  });
-
-  if(!response.ok) throw new Error("خطأ في الاتصال: "+response.status);
-
-  const data=await response.json();
-  const answer=data.choices?.[0]?.message?.content
-    || data.reply || data.answer;
-
-  if(!answer) throw new Error("الرد غير مفهوم من الخادم.");
-
-  loading.textContent=answer;
-  messages.push({role:"assistant",content:answer});
-  statusText.textContent="● متصل";
- }catch(error){
-  loading.textContent="وقع مشكل: "+error.message;
-  statusText.textContent="● خطأ في الاتصال";
- }finally{
-  send.disabled=false;
-  question.focus();
- }
-}
-
-function clearChat(){
- messages=[];
- chat.innerHTML="";
- document.getElementById("welcome").style.display="block";
- statusText.textContent="● جاهز";
-}
-
-question.addEventListener("keydown",function(e){
- if(e.key==="Enter" && !e.shiftKey){
-  e.preventDefault();
-  sendMessage();
- }
-});
+function copyTxt(id){let t=document.getElementById(id).innerText; navigator.clipboard.writeText(t); alert('تكوبا! ✅');}
+function downTxt(id){let t=document.getElementById(id).innerText; let b=new Blob([t],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='kamal-agent.txt'; a.click();}
 </script>
 </body>
 </html>
